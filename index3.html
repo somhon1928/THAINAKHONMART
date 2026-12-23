@@ -15,7 +15,7 @@
     body {
       background: #f1f5f9;
       color: #0f172a;
-      padding-bottom: 100px;
+      padding-bottom: 105px;
     }
 
     header {
@@ -55,16 +55,30 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
 
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 12px;
-      color: #0f172a;
+    .card-head {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
+      margin-bottom: 12px;
     }
 
-    /* รายการสินค้า */
+    .card h2 {
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
     .product-list {
       display: flex;
       flex-direction: column;
@@ -123,7 +137,26 @@
       font-size: 0.95rem;
     }
 
-    /* สรุปยอด */
+    .admin-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+    }
+
+    .admin-box.show {
+      display: block;
+    }
+
+    .admin-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
     .summary-row {
       display: flex;
       justify-content: space-between;
@@ -146,7 +179,6 @@
       color: #065f46;
     }
 
-    /* ฟอร์มที่อยู่และรูปภาพ */
     label {
       display: block;
       font-size: 0.88rem;
@@ -157,6 +189,7 @@
 
     input[type="text"],
     input[type="tel"],
+    input[type="number"],
     textarea {
       width: 100%;
       padding: 11px 12px;
@@ -177,7 +210,6 @@
       padding: 14px;
       text-align: center;
       background: #f8fafc;
-      cursor: pointer;
     }
 
     .file-box input {
@@ -195,7 +227,6 @@
       border: 1px solid #e2e8f0;
     }
 
-    /* กล่องบัญชีธนาคาร */
     .bank-box {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
@@ -228,7 +259,6 @@
       cursor: pointer;
     }
 
-    /* ปุ่มส่งเข้า LINE */
     .btn-line {
       width: 100%;
       padding: 15px;
@@ -240,11 +270,6 @@
       font-weight: bold;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(6, 199, 85, 0.35);
-      transition: transform 0.1s;
-    }
-
-    .btn-line:active {
-      transform: scale(0.98);
     }
 
     .btn-secondary {
@@ -271,7 +296,7 @@
     .order-preview {
       margin-top: 12px;
       width: 100%;
-      min-height: 120px;
+      min-height: 130px;
       font-size: 0.88rem;
       background: #f8fafc;
       color: #0f172a;
@@ -281,7 +306,6 @@
       display: none;
     }
 
-    /* แถบด้านล่าง */
     .sticky-bar {
       position: fixed;
       bottom: 0;
@@ -324,14 +348,28 @@
 
   <header>
     <h1>🛒 สั่งซื้อสินค้าออนไลน์</h1>
-    <p>เลือกสินค้า • โอนเงิน • ส่งออเดอร์เข้า LINE ทันที</p>
+    <p>เลือกสินค้า • โอนเงิน (₩) • ส่งออเดอร์เข้า LINE ทันที</p>
   </header>
 
   <div class="container">
     <!-- 1. เลือกสินค้า -->
     <section class="card">
-      <h2>1. เลือกรายการสินค้า</h2>
+      <div class="card-head">
+        <h2>1. เลือกรายการสินค้า</h2>
+        <button type="button" class="btn-mini" onclick="toggleAdminBox()">จัดการสินค้า</button>
+      </div>
+
       <div class="product-list" id="productList"></div>
+
+      <div class="admin-box" id="adminBox">
+        <strong style="font-size:0.88rem; color:#92400e;">เพิ่มสินค้าในเครื่องนี้ (เฉพาะเบราว์เซอร์ที่เปิด)</strong>
+        <div class="admin-row">
+          <input type="text" id="newProdName" placeholder="ชื่อสินค้า" />
+          <input type="number" id="newProdPrice" placeholder="ราคา (₩)" min="0" />
+          <button type="button" class="btn-mini" onclick="addProduct()">เพิ่ม</button>
+        </div>
+        <button type="button" class="btn-mini" style="margin-top:8px;" onclick="resetProducts()">รีเซ็ตเป็นค่าเริ่มต้น</button>
+      </div>
     </section>
 
     <!-- 2. สรุปยอด -->
@@ -372,7 +410,7 @@
         <p><strong>ธนาคาร:</strong> ฮานา 하나은행 (KEB Hana Bank)</p>
         <p><strong>ชื่อบัญชี:</strong> deesaeng metisa</p>
         <p><strong>เลขบัญชี:</strong> <span class="acc-number" id="accNumber">23391041747107</span></p>
-        <button class="btn-copy-acc" onclick="copyAccount()">คัดลอกเลขบัญชี</button>
+        <button type="button" class="btn-copy-acc" onclick="copyAccount()">คัดลอกเลขบัญชี</button>
       </div>
 
       <label>แนบรูปสลิปการโอนเงิน</label>
@@ -385,35 +423,34 @@
     <!-- 5. ส่งออเดอร์เข้า LINE -->
     <section class="card">
       <h2>5. ยืนยันและส่งออเดอร์</h2>
-      <button class="btn-line" onclick="sendToLine()">
+      <button type="button" class="btn-line" onclick="sendToLine()">
         ส่งออเดอร์เข้า LINE ร้าน (csxox_)
       </button>
-      <button class="btn-secondary" onclick="copyOrderOnly()">
+      <button type="button" class="btn-secondary" onclick="copyOrderOnly()">
         คัดลอกข้อความสรุปออเดอร์
+      </button>
+      <button type="button" class="btn-secondary" onclick="clearCart()">
+        ล้างตะกร้าสินค้า
       </button>
       <textarea id="orderTextPreview" class="order-preview" readonly></textarea>
       <p class="hint">
-        * ระบบจะคัดลอกรายการสินค้า + ยอดรวม + ที่อยู่ ให้อัตโนมัติแล้วเปิดแชท LINE <strong>csxox_</strong> ให้คุณกดวางและแนบรูปสลิป/รูปที่อยู่ส่งให้ร้านได้เลยครับ
+        * ระบบจะคัดลอกรายการสินค้า + ยอดรวม + ที่อยู่ ให้อัตโนมัติแล้วเปิดแชท LINE <strong>csxox_</strong> ให้กดวางและแนบรูปสลิป/รูปที่อยู่ส่งได้เลยครับ
       </p>
     </section>
   </div>
 
-  <!-- แถบสรุปยอดด้านล่าง -->
   <div class="sticky-bar">
     <div class="sticky-total">
       ยอดรวม (<span id="stickyCount">0</span> ชิ้น)
       <strong id="stickyTotal">0 ₩</strong>
     </div>
-    <button class="sticky-btn" onclick="document.getElementById('paymentSection').scrollIntoView({behavior:'smooth'})">
+    <button type="button" class="sticky-btn" onclick="document.getElementById('paymentSection').scrollIntoView({behavior:'smooth'})">
       ไปชำระเงิน
     </button>
   </div>
 
   <script>
-    // =====================================================
-    // แก้ไขรายการสินค้าและราคา (หน่วยวอน ₩) ได้ตรงนี้เลยครับ
-    // =====================================================
-    const products = [
+    const DEFAULT_PRODUCTS = [
       { id: 1, name: "สินค้าตัวอย่าง A", price: 10000 },
       { id: 2, name: "สินค้าตัวอย่าง B", price: 15000 },
       { id: 3, name: "สินค้าตัวอย่าง C", price: 25000 },
@@ -422,12 +459,40 @@
 
     const LINE_ID = "csxox_";
     const BANK_INFO = "하나은행 (KEB) 23391041747107 / deesaeng metisa";
-    // =====================================================
+    const STORAGE_PRODUCTS_KEY = "somhon_shop_products_v1";
+    const STORAGE_CART_KEY = "somhon_shop_cart_v1";
 
-    const cart = {};
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_PRODUCTS_KEY);
+        if (!raw) return [...DEFAULT_PRODUCTS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_PRODUCTS];
+      } catch {
+        return [...DEFAULT_PRODUCTS];
+      }
+    }
+
+    function loadCart() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    let products = loadProducts();
+    let cart = loadCart();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(products));
+        localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+      } catch {}
+    }
 
     function formatWon(num) {
-      return num.toLocaleString("ko-KR") + " ₩";
+      return Number(num || 0).toLocaleString("ko-KR") + " ₩";
     }
 
     function renderProducts() {
@@ -439,26 +504,69 @@
         item.className = "product-item";
         item.innerHTML = `
           <div class="product-info">
-            <h3>${p.name}</h3>
+            <h3>${escapeHtml(p.name)}</h3>
             <div class="product-price">${formatWon(p.price)}</div>
           </div>
           <div class="qty-control">
-            <button class="qty-btn minus" onclick="changeQty(${p.id}, -1)">-</button>
+            <button type="button" class="qty-btn minus" onclick="changeQty(${p.id}, -1)">-</button>
             <span class="qty-val">${qty}</span>
-            <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+            <button type="button" class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
           </div>
         `;
         listEl.appendChild(item);
       });
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleAdminBox() {
+      document.getElementById("adminBox").classList.toggle("show");
+    }
+
+    function addProduct() {
+      const nameInput = document.getElementById("newProdName");
+      const priceInput = document.getElementById("newProdPrice");
+      const name = nameInput.value.trim();
+      const price = Number(priceInput.value);
+      if (!name || !Number.isFinite(price) || price <= 0) {
+        alert("กรุณากรอกชื่อสินค้าและราคา (₩) ให้ถูกต้องครับ");
+        return;
+      }
+      const nextId = products.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+      products.push({ id: nextId, name, price });
+      nameInput.value = "";
+      priceInput.value = "";
+      saveState();
+      renderProducts();
+      renderSummary();
+    }
+
+    function resetProducts() {
+      products = [...DEFAULT_PRODUCTS];
+      cart = {};
+      saveState();
+      renderProducts();
+      renderSummary();
+    }
+
+    function clearCart() {
+      cart = {};
+      saveState();
+      renderProducts();
+      renderSummary();
+    }
+
     function changeQty(id, delta) {
       const next = (cart[id] || 0) + delta;
-      if (next <= 0) {
-        delete cart[id];
-      } else {
-        cart[id] = next;
-      }
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      saveState();
       renderProducts();
       renderSummary();
     }
@@ -490,7 +598,7 @@
           .map(
             (it) => `
             <div class="summary-row">
-              <span>${it.name} x ${it.qty}</span>
+              <span>${escapeHtml(it.name)} x ${it.qty}</span>
               <strong>${formatWon(it.sum)}</strong>
             </div>`
           )
@@ -522,8 +630,10 @@
 
     function copyAccount() {
       const acc = document.getElementById("accNumber").textContent.trim();
-      navigator.clipboard.writeText(acc).then(() => {
+      navigator.clipboard?.writeText(acc).then(() => {
         alert("คัดลอกเลขบัญชี " + acc + " เรียบร้อยแล้ว!");
+      }).catch(() => {
+        prompt("คัดลอกเลขบัญชี:", acc);
       });
     }
 
@@ -562,9 +672,9 @@
       const preview = document.getElementById("orderTextPreview");
       preview.value = msg;
       preview.style.display = "block";
-      navigator.clipboard.writeText(msg).then(() => {
-        alert("คัดลอกข้อความสรุปออเดอร์แล้ว! สามารถนำไปวางในแชท LINE ได้เลย");
-      });
+      navigator.clipboard?.writeText(msg).then(() => {
+        alert("คัดลอกข้อความสรุปออเดอร์แล้ว! นำไปวางในแชท LINE ได้เลย");
+      }).catch(() => {});
     }
 
     function sendToLine() {
@@ -579,18 +689,15 @@
       preview.value = msg;
       preview.style.display = "block";
 
-      // คัดลอกข้อความให้ลูกค้าอัตโนมัติ
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+      if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(msg).catch(() => {});
       }
 
-      // เปิดหน้าเพิ่มเพื่อน/แชท LINE ของ csxox_
       const lineUrl = `https://line.me/ti/p/~${LINE_ID}`;
       alert("ระบบคัดลอกสรุปออเดอร์ให้แล้ว!\nกด 'ตกลง' เพื่อเปิด LINE (csxox_) แล้วกดวางข้อความพร้อมแนบรูปสลิปส่งได้เลยครับ");
       window.open(lineUrl, "_blank");
     }
 
-    // เริ่มทำงาน
     renderProducts();
     renderSummary();
     setupPreview("addrPhoto", "addrPreview");
