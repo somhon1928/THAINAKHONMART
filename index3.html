@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ร้านค้าออนไลน์ - สั่งซื้อสินค้า</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: 100px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #06c755, #059669);
+      color: white;
+      padding: 20px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* รายการสินค้า */
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .product-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .product-info h3 {
+      font-size: 0.98rem;
+      margin-bottom: 4px;
+    }
+
+    .product-price {
+      font-weight: bold;
+      color: #059669;
+      font-size: 0.95rem;
+    }
+
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: #0f172a;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .qty-btn.minus {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    /* สรุปยอด */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.92rem;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .total-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #065f46;
+    }
+
+    /* ฟอร์มที่อยู่และรูปภาพ */
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin: 10px 0 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #06c755;
+      box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.15);
+    }
+
+    .file-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .file-box input {
+      width: 100%;
+      font-size: 0.85rem;
+    }
+
+    .preview-img {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      display: none;
+      object-fit: contain;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* กล่องบัญชีธนาคาร */
+    .bank-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .bank-box p {
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .acc-number {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #1d4ed8;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-copy-acc {
+      margin-top: 6px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      background: #1d4ed8;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* ปุ่มส่งเข้า LINE */
+    .btn-line {
+      width: 100%;
+      padding: 15px;
+      background: #06c755;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(6, 199, 85, 0.35);
+      transition: transform 0.1s;
+    }
+
+    .btn-line:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 8px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .order-preview {
+      margin-top: 12px;
+      width: 100%;
+      min-height: 120px;
+      font-size: 0.88rem;
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      display: none;
+    }
+
+    /* แถบด้านล่าง */
+    .sticky-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-top: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+      z-index: 30;
+    }
+
+    .sticky-total {
+      font-size: 0.85rem;
+      color: #475569;
+    }
+
+    .sticky-total strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #059669;
+    }
+
+    .sticky-btn {
+      padding: 12px 18px;
+      background: #06c755;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛒 สั่งซื้อสินค้าออนไลน์</h1>
+    <p>เลือกสินค้า • โอนเงิน • ส่งออเดอร์เข้า LINE ทันที</p>
+  </header>
+
+  <div class="container">
+    <!-- 1. เลือกสินค้า -->
+    <section class="card">
+      <h2>1. เลือกรายการสินค้า</h2>
+      <div class="product-list" id="productList"></div>
+    </section>
+
+    <!-- 2. สรุปยอด -->
+    <section class="card">
+      <h2>2. สรุปรายการสั่งซื้อ</h2>
+      <div id="orderSummary">
+        <p style="font-size:0.9rem; color:#64748b;">ยังไม่ได้เลือกสินค้า</p>
+      </div>
+      <div class="total-box">
+        <span>ยอดรวมที่ต้องชำระ</span>
+        <span id="totalPrice">0 ₩</span>
+      </div>
+    </section>
+
+    <!-- 3. กรอกที่อยู่ หรือ แนบรูปที่อยู่ -->
+    <section class="card">
+      <h2>3. ข้อมูลจัดส่ง / ที่อยู่</h2>
+      <label for="custName">ชื่อผู้รับ</label>
+      <input type="text" id="custName" placeholder="กรอกชื่อ-นามสกุลผู้รับ" />
+
+      <label for="custPhone">เบอร์โทรศัพท์</label>
+      <input type="tel" id="custPhone" placeholder="เช่น 010-1234-5678" />
+
+      <label for="custAddress">ที่อยู่จัดส่ง (พิมพ์เองได้)</label>
+      <textarea id="custAddress" rows="3" placeholder="กรอกที่อยู่จัดส่งให้ครบถ้วน..."></textarea>
+
+      <label>หรือ แนบรูปที่อยู่ (ถ้ามี)</label>
+      <div class="file-box">
+        <input type="file" id="addrPhoto" accept="image/*" />
+        <img id="addrPreview" class="preview-img" alt="ตัวอย่างรูปที่อยู่" />
+      </div>
+    </section>
+
+    <!-- 4. ชำระเงิน & แนบสลิป -->
+    <section class="card" id="paymentSection">
+      <h2>4. ชำระเงินและแนบสลิป</h2>
+      <div class="bank-box">
+        <p><strong>ธนาคาร:</strong> ฮานา 하나은행 (KEB Hana Bank)</p>
+        <p><strong>ชื่อบัญชี:</strong> deesaeng metisa</p>
+        <p><strong>เลขบัญชี:</strong> <span class="acc-number" id="accNumber">23391041747107</span></p>
+        <button class="btn-copy-acc" onclick="copyAccount()">คัดลอกเลขบัญชี</button>
+      </div>
+
+      <label>แนบรูปสลิปการโอนเงิน</label>
+      <div class="file-box">
+        <input type="file" id="slipPhoto" accept="image/*" />
+        <img id="slipPreview" class="preview-img" alt="ตัวอย่างสลิปโอนเงิน" />
+      </div>
+    </section>
+
+    <!-- 5. ส่งออเดอร์เข้า LINE -->
+    <section class="card">
+      <h2>5. ยืนยันและส่งออเดอร์</h2>
+      <button class="btn-line" onclick="sendToLine()">
+        ส่งออเดอร์เข้า LINE ร้าน (csxox_)
+      </button>
+      <button class="btn-secondary" onclick="copyOrderOnly()">
+        คัดลอกข้อความสรุปออเดอร์
+      </button>
+      <textarea id="orderTextPreview" class="order-preview" readonly></textarea>
+      <p class="hint">
+        * ระบบจะคัดลอกรายการสินค้า + ยอดรวม + ที่อยู่ ให้อัตโนมัติแล้วเปิดแชท LINE <strong>csxox_</strong> ให้คุณกดวางและแนบรูปสลิป/รูปที่อยู่ส่งให้ร้านได้เลยครับ
+      </p>
+    </section>
+  </div>
+
+  <!-- แถบสรุปยอดด้านล่าง -->
+  <div class="sticky-bar">
+    <div class="sticky-total">
+      ยอดรวม (<span id="stickyCount">0</span> ชิ้น)
+      <strong id="stickyTotal">0 ₩</strong>
+    </div>
+    <button class="sticky-btn" onclick="document.getElementById('paymentSection').scrollIntoView({behavior:'smooth'})">
+      ไปชำระเงิน
+    </button>
+  </div>
+
+  <script>
+    // =====================================================
+    // แก้ไขรายการสินค้าและราคา (หน่วยวอน ₩) ได้ตรงนี้เลยครับ
+    // =====================================================
+    const products = [
+      { id: 1, name: "สินค้าตัวอย่าง A", price: 10000 },
+      { id: 2, name: "สินค้าตัวอย่าง B", price: 15000 },
+      { id: 3, name: "สินค้าตัวอย่าง C", price: 25000 },
+      { id: 4, name: "สินค้าตัวอย่าง D", price: 5000 }
+    ];
+
+    const LINE_ID = "csxox_";
+    const BANK_INFO = "하나은행 (KEB) 23391041747107 / deesaeng metisa";
+    // =====================================================
+
+    const cart = {};
+
+    function formatWon(num) {
+      return num.toLocaleString("ko-KR") + " ₩";
+    }
+
+    function renderProducts() {
+      const listEl = document.getElementById("productList");
+      listEl.innerHTML = "";
+      products.forEach((p) => {
+        const qty = cart[p.id] || 0;
+        const item = document.createElement("div");
+        item.className = "product-item";
+        item.innerHTML = `
+          <div class="product-info">
+            <h3>${p.name}</h3>
+            <div class="product-price">${formatWon(p.price)}</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn minus" onclick="changeQty(${p.id}, -1)">-</button>
+            <span class="qty-val">${qty}</span>
+            <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    function changeQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) {
+        delete cart[id];
+      } else {
+        cart[id] = next;
+      }
+      renderProducts();
+      renderSummary();
+    }
+
+    function getCartStats() {
+      let total = 0;
+      let count = 0;
+      const items = [];
+      products.forEach((p) => {
+        const qty = cart[p.id] || 0;
+        if (qty > 0) {
+          const sum = p.price * qty;
+          total += sum;
+          count += qty;
+          items.push({ name: p.name, qty, price: p.price, sum });
+        }
+      });
+      return { total, count, items };
+    }
+
+    function renderSummary() {
+      const { total, count, items } = getCartStats();
+      const summaryEl = document.getElementById("orderSummary");
+
+      if (items.length === 0) {
+        summaryEl.innerHTML = `<p style="font-size:0.9rem; color:#64748b;">ยังไม่ได้เลือกสินค้า</p>`;
+      } else {
+        summaryEl.innerHTML = items
+          .map(
+            (it) => `
+            <div class="summary-row">
+              <span>${it.name} x ${it.qty}</span>
+              <strong>${formatWon(it.sum)}</strong>
+            </div>`
+          )
+          .join("");
+      }
+
+      document.getElementById("totalPrice").textContent = formatWon(total);
+      document.getElementById("stickyTotal").textContent = formatWon(total);
+      document.getElementById("stickyCount").textContent = count;
+    }
+
+    function setupPreview(inputId, imgId) {
+      const input = document.getElementById(inputId);
+      const img = document.getElementById(imgId);
+      input.addEventListener("change", () => {
+        const file = input.files[0];
+        if (!file) {
+          img.style.display = "none";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          img.src = e.target.result;
+          img.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function copyAccount() {
+      const acc = document.getElementById("accNumber").textContent.trim();
+      navigator.clipboard.writeText(acc).then(() => {
+        alert("คัดลอกเลขบัญชี " + acc + " เรียบร้อยแล้ว!");
+      });
+    }
+
+    function buildOrderMessage() {
+      const { total, items } = getCartStats();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const hasAddrPhoto = document.getElementById("addrPhoto").files.length > 0;
+      const hasSlipPhoto = document.getElementById("slipPhoto").files.length > 0;
+
+      const lines = ["🛒 รายการสั่งซื้อใหม่", "--------------------"];
+      items.forEach((it, idx) => {
+        lines.push(`${idx + 1}. ${it.name} x${it.qty} = ${formatWon(it.sum)}`);
+      });
+      lines.push("--------------------");
+      lines.push(`💰 ยอดรวมทั้งหมด: ${formatWon(total)}`);
+      lines.push(`🏦 บัญชี: ${BANK_INFO}`);
+      lines.push("");
+      lines.push(`👤 ชื่อผู้รับ: ${name || "-"}`);
+      lines.push(`📞 เบอร์โทร: ${phone || "-"}`);
+      lines.push(`📍 ที่อยู่: ${address || (hasAddrPhoto ? "(ส่งเป็นรูปภาพในแชท)" : "-")}`);
+      lines.push(`🧾 รูปที่อยู่: ${hasAddrPhoto ? "แนบแล้ว (เดี๋ยวส่งรูปในแชท)" : "ไม่ได้แนบ"}`);
+      lines.push(`💳 สลิปโอนเงิน: ${hasSlipPhoto ? "แนบแล้ว (เดี๋ยวส่งรูปในแชท)" : "ยังไม่ได้แนบ"}`);
+
+      return lines.join("\n");
+    }
+
+    function copyOrderOnly() {
+      const { items } = getCartStats();
+      if (items.length === 0) {
+        alert("กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อนครับ");
+        return;
+      }
+      const msg = buildOrderMessage();
+      const preview = document.getElementById("orderTextPreview");
+      preview.value = msg;
+      preview.style.display = "block";
+      navigator.clipboard.writeText(msg).then(() => {
+        alert("คัดลอกข้อความสรุปออเดอร์แล้ว! สามารถนำไปวางในแชท LINE ได้เลย");
+      });
+    }
+
+    function sendToLine() {
+      const { items } = getCartStats();
+      if (items.length === 0) {
+        alert("กรุณาเลือกสินค้าอย่างน้อย 1 รายการก่อนครับ");
+        return;
+      }
+
+      const msg = buildOrderMessage();
+      const preview = document.getElementById("orderTextPreview");
+      preview.value = msg;
+      preview.style.display = "block";
+
+      // คัดลอกข้อความให้ลูกค้าอัตโนมัติ
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).catch(() => {});
+      }
+
+      // เปิดหน้าเพิ่มเพื่อน/แชท LINE ของ csxox_
+      const lineUrl = `https://line.me/ti/p/~${LINE_ID}`;
+      alert("ระบบคัดลอกสรุปออเดอร์ให้แล้ว!\nกด 'ตกลง' เพื่อเปิด LINE (csxox_) แล้วกดวางข้อความพร้อมแนบรูปสลิปส่งได้เลยครับ");
+      window.open(lineUrl, "_blank");
+    }
+
+    // เริ่มทำงาน
+    renderProducts();
+    renderSummary();
+    setupPreview("addrPhoto", "addrPreview");
+    setupPreview("slipPhoto", "slipPreview");
+  </script>
+</body>
+</html>
